@@ -204,8 +204,8 @@ class Emprestimo:
         return self._data_prevista
 
     @property
-    def ativo(self) -> bool:
-        return self._data_devolucao is None
+    def dias_restantes(self) -> int:
+        return (self._data_prevista - date.today()).days
 
     def finalizar(self, data_devolucao: date) -> float:
         """Registra a devolução e retorna o valor da multa (0 se no prazo)."""
@@ -214,7 +214,12 @@ class Emprestimo:
         return dias_atraso * self._item.multa_diaria
 
     def __str__(self) -> str:
-        situacao = "ativo" if self.ativo else f"devolvido em {self._data_devolucao}"
+        if self.ativo and self.dias_restantes >= 0:
+           situacao = f"ativo, {self.dias_restantes} dia(s) restante(s)"
+        elif self.ativo:
+           situacao = f"ATRASADO há {-self.dias_restantes} dia(s)"
+        else:
+           situacao = f"devolvido em {self._data_devolucao}"
         return (
             f"{self._item.titulo} -> {self._usuario.nome} | "
             f"prazo: {self._data_prevista} | {situacao}"
