@@ -204,6 +204,10 @@ class Emprestimo:
         return self._data_prevista
 
     @property
+    def ativo(self) -> bool:
+        return self._data_devolucao is None
+
+    @property
     def dias_restantes(self) -> int:
         return (self._data_prevista - date.today()).days
 
